@@ -70,12 +70,12 @@ import type Quill from 'quill';
     }
     
     ::ng-deep .ql-container {
-      min-height: 200px;
+      min-height: 120px;
       background: transparent;
     }
 
     ::ng-deep .ql-editor {
-      min-height: 200px;
+      min-height: 120px;
       color: inherit;
     }
   `
@@ -101,7 +101,7 @@ export class SectionEditorComponent implements OnInit, AfterViewInit {
         [{ list: 'ordered' }, { list: 'bullet' }],
         ['blockquote'],
         ['link'],
-/*         [{ color: [] }, { background: [] }], */
+        /*         [{ color: [] }, { background: [] }], */
         [{ align: [] }]
       ],
       handlers: {
