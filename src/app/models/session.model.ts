@@ -79,7 +79,7 @@ export interface OverlayItem {
   visible?: boolean; // If undefined, defaults to true
 }
 
-export type ChordNoteDegree = 'root' | 'third' | 'sixth' | 'fifth' | 'seventh' | 'ninth' | 'eleventh' | 'generic';
+export type ChordNoteDegree = 'default' | 'root' | 'third' | 'sixth' | 'fifth' | 'seventh' | 'ninth' | 'eleventh' | 'generic';
 
 export interface ChordDefinition {
   name: string;
@@ -89,11 +89,26 @@ export interface ChordDefinition {
   noteDegrees?: Partial<Record<number, ChordNoteDegree>>; // { stringIndex: degree }, undefined = colore default
 }
 
+export interface FretboardPositionNote {
+  string: number;
+  fret: number;
+  degree: ChordNoteDegree;
+}
+
+export interface FretboardPositionDefinition {
+  name: string;
+  startFret: number;
+  notes: FretboardPositionNote[];
+}
+
+export type ChordProgressionViewMode = 'chords' | 'positions';
+
 // Ciclo Alt/Option+click: nessun grado (colore default) -> tonica -> terza -> ... -> generico -> ...
 export const CHORD_NOTE_DEGREE_CYCLE: (ChordNoteDegree | undefined)[] =
-  [undefined, 'root', 'third', 'fifth', 'seventh', 'ninth', 'eleventh', 'sixth', 'generic'];
+  [undefined, 'default', 'root', 'third', 'fifth', 'seventh', 'ninth', 'eleventh', 'sixth', 'generic'];
 
 export const CHORD_NOTE_DEGREE_LABELS: Record<ChordNoteDegree, string> = {
+  default: 'Default',
   root: 'Tonica',
   third: 'Terza',
   fifth: 'Quinta',
@@ -106,6 +121,7 @@ export const CHORD_NOTE_DEGREE_LABELS: Record<ChordNoteDegree, string> = {
 
 // Stessa palette usata nel fretboard editor (fretboard-editor.component.ts)
 export const CHORD_NOTE_DEGREE_COLORS: Record<ChordNoteDegree, string> = {
+  default: '#000000', // black
   root: '#ffee58',    // yellow
   third: '#ffa726',   // orange
   fifth: '#FF4136',   // red
@@ -124,6 +140,8 @@ export interface ChordProgressionItem extends SessionItem {
   type: 'chordprogression';
   title: string;
   chords: ChordDefinition[];
+  positions?: FretboardPositionDefinition[];
+  viewMode?: ChordProgressionViewMode;
 }
 
 export interface HarmonicBeat {

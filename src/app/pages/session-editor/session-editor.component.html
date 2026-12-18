@@ -90,7 +90,7 @@
         <div class="card bg-base-100 shadow-md">
           <div class="card-body">
             <p class="text-base-content/60 text-center">
-              Nessun elemento aggiunto. Usa il pulsante qui sotto per iniziare.
+              Nessun elemento aggiunto. Usa il pulsante Aggiungi elemento per iniziare.
             </p>
           </div>
         </div>
@@ -168,7 +168,9 @@
 
   <!-- Chord Progression Name Dialog -->
   <app-chord-progression-name-dialog [isOpen]="chordProgressionDialogOpen()"
-    (confirm)="handleChordProgressionNameConfirm($event)" (close)="chordProgressionDialogOpen.set(false)" />
+    [initialTitle]="chordProgressionViewMode() === 'positions' ? 'Diagrammi tastiera' : 'Progressione accordi'"
+    [viewMode]="chordProgressionViewMode()" (confirm)="handleChordProgressionNameConfirm($event)"
+    (close)="chordProgressionDialogOpen.set(false)" />
 
   <app-fretboard-editor-name-dialog [isOpen]="fretboardNameDialogOpen()" [initialTitle]="fretboardNameDialogTitle()"
     (confirm)="handleFretboardNameConfirm($event)" (close)="fretboardNameDialogOpen.set(false)" />

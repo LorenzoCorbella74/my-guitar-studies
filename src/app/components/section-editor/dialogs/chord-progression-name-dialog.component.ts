@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideX } from '@lucide/angular';
+import { ChordProgressionViewMode } from '../../../models/session.model';
 
 @Component({
   selector: 'app-chord-progression-name-dialog',
@@ -19,17 +20,19 @@ import { LucideX } from '@lucide/angular';
             <svg lucideX class="w-4 h-4"></svg>
           </button>
           
-          <h3 class="font-bold text-lg mb-4">Nuova Progressione Accordi</h3>
+          <h3 class="font-bold text-lg mb-4">
+            {{ viewMode() === 'positions' ? 'Nuovi Diagrammi Tastiera' : 'Nuova Progressione Accordi' }}
+          </h3>
           
           <div class="form-control w-full mb-6">
             <label class="label">
-              <span class="label-text">Nome della progressione</span>
+              <span class="label-text">{{ viewMode() === 'positions' ? 'Nome dei diagrammi' : 'Nome della progressione' }}</span>
             </label>
             <input
               type="text"
               class="input input-bordered w-full"
               [(ngModel)]="localTitle"
-              placeholder="Progressione accordi"
+              [placeholder]="viewMode() === 'positions' ? 'Diagrammi tastiera' : 'Progressione accordi'"
               (keydown.enter)="onConfirm()"
               autofocus
             />
@@ -65,6 +68,7 @@ import { LucideX } from '@lucide/angular';
 export class ChordProgressionNameDialogComponent {
   isOpen = input.required<boolean>();
   initialTitle = input<string>('Progressione accordi');
+  viewMode = input<ChordProgressionViewMode>('chords');
   
   confirm = output<string>();
   close = output<void>();
@@ -81,7 +85,8 @@ export class ChordProgressionNameDialogComponent {
   }
   
   onConfirm() {
-    const title = this.localTitle().trim() || 'Progressione accordi';
+    const fallback = this.viewMode() === 'positions' ? 'Diagrammi tastiera' : 'Progressione accordi';
+    const title = this.localTitle().trim() || fallback;
     this.confirm.emit(title);
   }
 }

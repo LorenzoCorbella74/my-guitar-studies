@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, output, signal } from '@angular/core';
 import { LucidePlus, LucideFileText, LucideMusic, LucideGitBranch, LucideGrid3x3, LucideGuitar, LucideClock, LucideTable2, LucideListMusic, LucideAudioLines, LucideMusic3, LucideLayoutGrid, LucideLink } from '@lucide/angular';
 
-export type ItemType = 'section' | 'scale' | 'arpeggio' | 'chord' | 'comparison' | 'chordprogression' | 'harmonicgrid' | 'keyprogression' | 'timeline' | 'modalinterchange' | 'fretboard' | 'tab' | 'circleoffifths' | 'links';
+export type ItemType = 'section' | 'scale' | 'arpeggio' | 'chord' | 'comparison' | 'chordprogression' | 'fretboarddiagram' | 'harmonicgrid' | 'keyprogression' | 'timeline' | 'modalinterchange' | 'fretboard' | 'tab' | 'circleoffifths' | 'links';
 
 @Component({
   selector: 'app-item-selector',
@@ -62,6 +62,12 @@ export type ItemType = 'section' | 'scale' | 'arpeggio' | 'chord' | 'comparison'
             <button type="button" (mousedown)="selectItem('chordprogression')">
               <svg lucideListMusic class="w-4 h-4"></svg>
                Diteggiature Accordi
+            </button>
+          </li>
+          <li>
+            <button type="button" (mousedown)="selectItem('fretboarddiagram')">
+              <svg lucideGuitar class="w-4 h-4"></svg>
+              Diagrammi tastiera
             </button>
           </li>
           <li>

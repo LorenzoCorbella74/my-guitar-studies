@@ -2,14 +2,34 @@
       <div class="card-body">
         <div class="flex justify-between items-center mb-2">
           <h3 class="text-lg font-semibold">{{ progression().title || 'Progressione Accordi' }}</h3>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <div class="join" role="group" aria-label="Modalità di visualizzazione">
+              <button
+                type="button"
+                class="btn btn-sm join-item"
+                [class.btn-primary]="viewMode() === 'chords'"
+                [attr.aria-pressed]="viewMode() === 'chords'"
+                (click)="setViewMode('chords')"
+              >
+                Accordi
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm join-item"
+                [class.btn-primary]="viewMode() === 'positions'"
+                [attr.aria-pressed]="viewMode() === 'positions'"
+                (click)="setViewMode('positions')"
+              >
+                Posizioni
+              </button>
+            </div>
             <button
               type="button"
               class="btn btn-dash btn-primary btn-sm"
-              (click)="openChordBuilder()"
+              (click)="viewMode() === 'chords' ? openChordBuilder() : openPositionEditor()"
             >
               <svg lucidePlus class="w-4 h-4"></svg>
-              Aggiungi accordo
+              {{ viewMode() === 'chords' ? 'Aggiungi accordo' : 'Aggiungi posizione' }}
             </button>
             <button
               type="button"
@@ -30,27 +50,50 @@
           </div>
         </div>
         
-        <!-- Chord Diagrams Grid -->
-        @if (progression().chords.length > 0) {
-          <div class="flex flex-wrap gap-3 mb-4" cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="onChordDrop($event)">
-            @for (chord of progression().chords; track $index) {
-              <div cdkDrag class="chord-drag-wrapper">
-                <div cdkDragHandle class="chord-drag-handle" [attr.aria-label]="'Trascina per riordinare'">
-                  <svg lucideGripVertical class="w-4 h-4"></svg>
+        @if (viewMode() === 'chords') {
+          @if (progression().chords.length > 0) {
+            <div class="flex flex-wrap gap-3 mb-4" cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="onChordDrop($event)">
+              @for (chord of progression().chords; track $index) {
+                <div cdkDrag class="chord-drag-wrapper">
+                  <div cdkDragHandle class="chord-drag-handle" aria-label="Trascina per riordinare">
+                    <svg lucideGripVertical class="w-4 h-4"></svg>
+                  </div>
+                  <app-chord-diagram
+                    [chord]="chord"
+                    (edit)="editChord($index)"
+                    (deleteChord)="removeChord($index)"
+                  />
                 </div>
-                <app-chord-diagram
-                  [chord]="chord"
-                  (edit)="editChord($index)"
-                  (deleteChord)="removeChord($index)"
-                />
-              </div>
-            }
-          </div>
+              }
+            </div>
+          } @else {
+            <div class="text-center py-8 text-base-content/60">
+              <p>Nessun accordo aggiunto</p>
+              <p class="text-sm">Clicca "+ Aggiungi accordo" per iniziare</p>
+            </div>
+          }
         } @else {
-          <div class="text-center py-8 text-base-content/60">
-            <p>Nessun accordo aggiunto</p>
-            <p class="text-sm">Clicca "+ Aggiungi accordo" per iniziare</p>
-          </div>
+          @if (positions().length > 0) {
+            <div class="flex flex-wrap gap-3 mb-4" cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="onPositionDrop($event)">
+              @for (position of positions(); track $index) {
+                <div cdkDrag class="chord-drag-wrapper">
+                  <div cdkDragHandle class="chord-drag-handle" aria-label="Trascina per riordinare">
+                    <svg lucideGripVertical class="w-4 h-4"></svg>
+                  </div>
+                  <app-fretboard-position-diagram
+                    [position]="position"
+                    (edit)="openPositionEditor($index)"
+                    (deletePosition)="removePosition($index)"
+                  />
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="text-center py-8 text-base-content/60">
+              <p>Nessuna posizione aggiunta</p>
+              <p class="text-sm">Clicca "+ Aggiungi posizione" per iniziare</p>
+            </div>
+          }
         }
       </div>
     </div>
@@ -62,11 +105,19 @@
       (save)="addChord($event)"
       (close)="closeChordBuilder()"
     />
+
+    <app-fretboard-position-modal
+      [isOpen]="positionModalOpen()"
+      [editingPosition]="editingPosition()"
+      (save)="savePosition($event)"
+      (close)="closePositionEditor()"
+    />
     
     <!-- Title Edit Dialog -->
     <app-chord-progression-name-dialog
       [isOpen]="titleDialogOpen()"
       [initialTitle]="progression().title"
+      [viewMode]="viewMode()"
       (confirm)="updateTitle($event)"
       (close)="titleDialogOpen.set(false)"
     />

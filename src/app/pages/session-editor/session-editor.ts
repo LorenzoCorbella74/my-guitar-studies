@@ -122,6 +122,7 @@ export class SessionEditorPage implements OnInit {
   tagQuery = signal('');
   tagDropdownOpen = signal(false);
   chordProgressionDialogOpen = signal(false);
+  chordProgressionViewMode = signal<'chords' | 'positions'>('chords');
 
   fretboardNameDialogOpen = signal(false);
   fretboardNameDialogTitle = signal('');
@@ -365,8 +366,8 @@ export class SessionEditorPage implements OnInit {
         noteVisibility: {}
       };
       this.items.update(items => [...items, newChord]);
-    } else if (type === 'chordprogression') {
-      // Apri la modale per chiedere il nome
+    } else if (type === 'chordprogression' || type === 'fretboarddiagram') {
+      this.chordProgressionViewMode.set(type === 'fretboarddiagram' ? 'positions' : 'chords');
       this.chordProgressionDialogOpen.set(true);
     } else if (type === 'harmonicgrid') {
       const emptyBeat = (): HarmonicBeat => ({ chord: null, holdPrevious: false });
@@ -490,7 +491,9 @@ export class SessionEditorPage implements OnInit {
       type: 'chordprogression',
       order: newOrder,
       title: title,
-      chords: []
+      chords: [],
+      positions: [],
+      viewMode: this.chordProgressionViewMode()
     };
     this.items.update(items => [...items, newChordProgression]);
     this.chordProgressionDialogOpen.set(false);
