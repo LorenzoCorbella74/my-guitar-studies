@@ -194,6 +194,20 @@
                   stroke="#000"
                   stroke-width="2"
                 />
+                <!-- Interval label (if enabled and tonic is selected) -->
+                @if (getIntervalFromTonic(position); as interval) {
+                  <text
+                    [attr.x]="getNoteX(position.fret)"
+                    [attr.y]="getStringY(position.string)"
+                    text-anchor="middle"
+                    dominant-baseline="middle"
+                    class="text-xs font-bold"
+                    [attr.fill]="note.color === 'black' ? '#fff' : '#000'"
+                    pointer-events="none"
+                  >
+                    {{ interval }}
+                  </text>
+                }
               } @else {
                 <!-- Invisible clickable area -->
                 <circle

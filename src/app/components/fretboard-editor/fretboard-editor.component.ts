@@ -4,6 +4,7 @@ import { LucidePencil, LucideTrash2, LucideSettings, LucideCopy } from '@lucide/
 import { FretboardItem, FretboardNote, FretboardOverlay } from '../../models/session.model';
 import { Note } from 'tonal';
 import { FretboardConfigDialogComponent, FretboardConfigDialogData, FretboardConfigDialogResult } from './fretboard-config-dialog.component';
+import { getIntervalLabel } from './interval-label';
 import { FRETBOARD_STYLES, NUM_FRETS } from '../scale-visualization/constants';
 import { UserSettingsService } from '../../services/user-settings.service';
 import { FretboardEditorNameDialogComponent } from '../section-editor/dialogs/fretboard-editor-name-dialog.component';
@@ -51,6 +52,7 @@ export class FretboardEditorComponent implements OnInit {
     { value: '#84B179', key: 'palette2' },
     { value: '#FFB399', key: 'palette3' },
     { value: '#ffffff', key: 'white' },
+    { value: '#000000', key: 'black' },
   ];
 
   selectedColor = signal<string>('yellow'); // default giallo
@@ -214,6 +216,24 @@ export class FretboardEditorComponent implements OnInit {
     return this.fretboardItem().overlays.some(o => o.string === string && o.fret === fret);
   }
 
+  // The first yellow note is the tonic
+  tonicNote = computed<string | null>(() => {
+    const tonic = this.fretboardItem().notes.find(n => n.color === 'yellow');
+    if (!tonic) {
+      return null;
+    }
+    const openMidi = Note.midi(this.fretboardItem().fretboardConfig.tuning[5 - tonic.string]);
+    return openMidi === null ? null : Note.pitchClass(Note.fromMidi(openMidi + tonic.fret));
+  });
+
+  getIntervalFromTonic(position: FretPosition): string | null {
+    const tonic = this.tonicNote();
+    if (!this.fretboardItem().fretboardConfig.showIntervals || !tonic) {
+      return null;
+    }
+    return getIntervalLabel(tonic, position.note);
+  }
+
   getColorValue(colorKey: string): string {
     const color = this.colors.find(c => c.key === colorKey);
     return color?.value || '#fbbf24'; // default yellow
@@ -227,7 +247,8 @@ export class FretboardEditorComponent implements OnInit {
         data: {
           fretShift: item.fretboardConfig.fretShift || 0,
           fretboardColor: item.fretboardConfig.fretboardColor || '#fff',
-          tuning: item.fretboardConfig.tuning
+          tuning: item.fretboardConfig.tuning,
+          showIntervals: item.fretboardConfig.showIntervals || false
         }
       }
     );
@@ -240,7 +261,8 @@ export class FretboardEditorComponent implements OnInit {
             ...item.fretboardConfig,
             fretShift: result.fretShift,
             fretboardColor: result.fretboardColor,
-            tuning: result.tuning
+            tuning: result.tuning,
+            showIntervals: result.showIntervals
           }
         });
       }

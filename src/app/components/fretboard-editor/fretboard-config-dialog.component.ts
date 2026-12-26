@@ -7,12 +7,14 @@ export interface FretboardConfigDialogData {
   fretShift: number;
   fretboardColor: string;
   tuning: string[];
+  showIntervals?: boolean;
 }
 
 export interface FretboardConfigDialogResult {
   fretShift: number;
   fretboardColor: string;
   tuning: string[];
+  showIntervals: boolean;
 }
 
 @Component({
@@ -86,6 +88,22 @@ export interface FretboardConfigDialogResult {
           </select>
         </div>
 
+        <!-- Show Intervals Toggle -->
+        <div class="form-control mb-4">
+          <label class="label cursor-pointer">
+            <span class="label-text">Mostra intervalli da tonica</span>
+            <input
+              type="checkbox"
+              class="checkbox checkbox-primary"
+              [(ngModel)]="showIntervals"
+              name="showIntervals"
+            />
+          </label>
+          <div class="text-xs text-base-content/60 mt-1">
+            Quando selezioni una nota gialla (tonica), mostra l'intervallo per le altre note cliccate
+          </div>
+        </div>
+
         <div class="modal-action flex gap-2">
           <button
             type="button"
@@ -119,6 +137,7 @@ export class FretboardConfigDialogComponent {
   fretShift = signal(this.data.fretShift);
   fretboardColor = signal(this.data.fretboardColor);
   tuningPreset = signal(this.data.tuning.join(' '));
+  showIntervals = signal(this.data.showIntervals || false);
 
   onSubmit(event: Event): void {
     event.preventDefault();
@@ -126,7 +145,8 @@ export class FretboardConfigDialogComponent {
     const result: FretboardConfigDialogResult = {
       fretShift: this.fretShift(),
       fretboardColor: this.fretboardColor(),
-      tuning: this.tuningPreset().split(' ')
+      tuning: this.tuningPreset().split(' '),
+      showIntervals: this.showIntervals()
     };
 
     this.dialogRef.close(result);

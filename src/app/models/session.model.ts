@@ -243,6 +243,7 @@ export interface FretboardItem extends SessionItem {
     fretShift?: number;
     fretboardColor?: string;
     tuning: string[];
+    showIntervals?: boolean; // Show interval labels from tonic (default: false)
   };
   notes: FretboardNote[];
   overlays: FretboardOverlay[];
